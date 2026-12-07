@@ -42,17 +42,23 @@ RUN set -eux; \
 
 # PHP 扩展安装
 # https://github.com/mlocati/docker-php-extension-installer#supported-php-extensions
-RUN install-php-extensions \
-    bcmath \
-    event \
-    gd \
-    mysqli \
-    pdo_mysql \
-    opcache \
-    pcntl \
-    redis \
-    sockets \
-    zip
+# pecl/event >= 4.0 要求 PHP >= 8.1，旧版本锁 3.2.0（最后一个支持 PHP 7/8.0 的稳定版）
+RUN set -eux; \
+    case "${PHP_CLI_VERSION%%-*}" in \
+        7*|8.0*) event_pkg='event-3.2.0' ;; \
+        *) event_pkg='event' ;; \
+    esac; \
+    install-php-extensions \
+        bcmath \
+        "$event_pkg" \
+        gd \
+        mysqli \
+        pdo_mysql \
+        opcache \
+        pcntl \
+        redis \
+        sockets \
+        zip
 
 # 设置配置文件
 # php
